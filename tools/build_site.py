@@ -47,6 +47,7 @@ def rel_link(from_out, to_out):
 def twin(src):
     return src.replace('-HU.dc.html', '.dc.html') if '-HU' in src else src.replace('.dc.html', '-HU.dc.html')
 BLOBS = {
+    '0c764b6c3c54d290b493351c60193523': ('quality-gate-bpmn.png', 'assets/img/quality-gate-bpmn.png'),
     '335d4c1bc800bbaa0758325b5cc2dd52': ('icons/linkedin.png', 'assets/img/linkedin.png'),
     '6c8e5759d1e7a3b64f05a6070c655941': ('krisztina-juhasz-portrait.jpg', 'assets/img/portrait.jpg'),
     '33f33fc8aa091cdfde8ae78a6dbffbb7': ('krisztina-juhasz-at-work.jpg', 'assets/img/at-work.jpg'),
