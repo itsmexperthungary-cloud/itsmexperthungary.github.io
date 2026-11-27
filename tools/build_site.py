@@ -27,6 +27,12 @@ PAGES.update({
     'Privacy-HU.dc.html': ('hu/privacy.html',
         'A. Krisztina Juhász weboldalának adatkezelési tájékoztatója és impresszuma.'),
 })
+PAGES.update({
+    'CaseQualityGate.dc.html': ('case-quality-gate.html',
+        'Case study: a Quality Gate between Azure DevOps and Jira Service Management – no unapproved change reaches production, with an end-to-end trail to the CAB decision.'),
+    'CaseQualityGate-HU.dc.html': ('hu/case-quality-gate.html',
+        'Esettanulmány: Quality Gate az Azure DevOps és a Jira Service Management között – jóváhagyás nélküli change nem kerül élesbe, végig követhető nyommal a CAB-döntésig.'),
+})
 SITE_PATH = {src: out for src, (out, _) in PAGES.items()}
 
 def rel_link(from_out, to_out):
@@ -236,7 +242,7 @@ def icons():
 
 WJ = '\u2060'  # word joiner: invisible, forbids a line break on both sides
 COMPOUND = re.compile(r'(?<=\w)(-|\))(?=[\w(])')
-PHRASES = ['Service management', 'service management', 'Jira Service Management', 'Microsoft 365', 'ITIL 4',
+PHRASES = ['Service management', 'service management', 'Service Management', 'Microsoft 365', 'ITIL 4',
            'Change Enablement', 'Azure DevOps', 'Jira Assets', 'A. Krisztina Juhász', 'Juhász A. Krisztina', '9+ years', '9+ év',
            'IT service', 'IT-szolgáltatás', 'IT service management', 'Change Enablement', 'Knowledge Management', 'customer journey', 'stakeholder map', 'operating model', 'continual improvement', 'maturity snapshot', 'Maturity snapshot', 'maturity assessment', 'improvement roadmap', 'service review', 'service owner', 'service desk', 'process onboarding', 'Quality Gate', 'health check']
 def keep_compounds(html):
@@ -283,7 +289,7 @@ header.menu-open nav a[style*="background"]{justify-content:center;margin-top:12
 header.menu-open nav a[hreflang]{justify-content:flex-start!important;gap:12px;border-bottom:0;margin-top:4px;text-decoration:none}
 header.menu-open nav a[hreflang]::after{content:attr(title);color:#444650;font-weight:500}
 }
-@media (max-width:400px){h1{font-size:min(30px,8.4vw)!important}}
+@media (max-width:400px){h1{font-size:min(30px,7.6vw)!important}}
 '''
     open(f'{OUT}/assets/css/site.css', 'w', encoding='utf-8').write(css)
     for bid, (local, path) in BLOBS.items():

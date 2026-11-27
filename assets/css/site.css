@@ -166,4 +166,4 @@ header.menu-open nav a[style*="background"]{justify-content:center;margin-top:12
 header.menu-open nav a[hreflang]{justify-content:flex-start!important;gap:12px;border-bottom:0;margin-top:4px;text-decoration:none}
 header.menu-open nav a[hreflang]::after{content:attr(title);color:#444650;font-weight:500}
 }
-@media (max-width:400px){h1{font-size:min(30px,8.4vw)!important}}
+@media (max-width:400px){h1{font-size:min(30px,7.6vw)!important}}
