@@ -135,6 +135,12 @@ def page_html(src_name):
     body = re.sub(r'<helmet>.*?</helmet>', '', body, flags=re.S).strip()
     body = body.replace('{{accent}}', ACCENT)
     body = body.replace('onClick="{{prev}}"', 'data-slide="-1"').replace('onClick="{{next}}"', 'data-slide="1"')
+    body = body.replace('onClick="{{tprev}}"', 'data-tslide="-1"').replace('onClick="{{tnext}}"', 'data-tslide="1"').replace('onClick="{{more}}"', 'data-more')
+    # draft blocks (e.g. testimonials before real texts arrive) stay out of the live site unless DRAFT=1
+    if os.environ.get('DRAFT') != '1':
+        body = re.sub(r'<section[^>]*data-draft="true"[^>]*>.*?</section>\s*', '', body, flags=re.S)
+        body = re.sub(r'\n?<a [^>]*data-draft="true"[^>]*>.*?</a>', '', body, flags=re.S)
+    body = body.replace(' data-draft="true"', '')
     # badge tiles without a verification link yet: not clickable, no "Verify" label
     body = re.sub(r'<a href="#verify" (style="[^"]*")>(.*?)<span style="margin-top: auto;[^"]*">(?:Verify|Ellenőrzés) ↗</span></a>',
                   lambda m: f'<div {m.group(1)}>{m.group(2)}</div>', body, flags=re.S)
@@ -156,6 +162,36 @@ def page_html(src_name):
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
 })();
 </script>'''
+    if 'tm-track' in body:
+        lbl = ('Tovább…', 'Kevesebb') if lang_hu else ('Read more…', 'Show less')
+        body += '''
+<script>
+(function () {
+  var t = document.getElementById('tm-track');
+  document.querySelectorAll('[data-tslide]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var c = t && t.querySelector('.tm-card'), step = c ? c.getBoundingClientRect().width + 24 : 404;
+      if (t) t.scrollBy({ left: Number(b.dataset.tslide) * step, behavior: 'smooth' });
+    });
+  });
+  function fit() {
+    document.querySelectorAll('.tm-card').forEach(function (c) {
+      var p = c.querySelector('.tm-text'), b = c.querySelector('[data-more]');
+      if (!p || !b || c.classList.contains('open')) return;
+      b.hidden = p.scrollHeight <= p.clientHeight + 1;
+    });
+  }
+  document.querySelectorAll('[data-more]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var c = b.closest('.tm-card'), open = c.classList.toggle('open');
+      b.textContent = open ? '%s' : '%s';
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  fit(); window.addEventListener('resize', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+})();
+</script>''' % (lbl[1], lbl[0])
     if 'cert-track' in body:
         body += '''
 <script>
