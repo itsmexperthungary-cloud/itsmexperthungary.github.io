@@ -294,6 +294,74 @@ def keep_compounds(html):
         parts[i] = t
     return head + sep + ''.join(parts)
 
+def structured_data(html):
+    """Person + WebSite schema for the home pages (ProfessionalService comes with the business registration)."""
+    data = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {'@type': 'Person', '@id': BASE + '#person', 'name': 'A. Krisztina Juhász', 'alternateName': 'Juhász A. Krisztina',
+             'jobTitle': 'ITSM Process Consultant and ITIL Trainer', 'url': BASE, 'image': BASE + 'assets/img/portrait.jpg',
+             'email': 'mailto:krisztina@itsmexperthungary.eu',
+             'address': {'@type': 'PostalAddress', 'addressLocality': 'Budapest', 'addressCountry': 'HU'},
+             'sameAs': ['https://www.linkedin.com/in/itsmexperthungary/'],
+             'knowsAbout': ['IT Service Management', 'ITIL 4', 'Change Enablement', 'Jira Service Management', 'Azure DevOps', 'Organisational change'],
+             'knowsLanguage': ['en', 'hu']},
+            {'@type': 'WebSite', '@id': BASE + '#website', 'url': BASE, 'name': 'A. Krisztina Juhász – ITSM Process Consultant',
+             'inLanguage': ['en', 'hu'], 'publisher': {'@id': BASE + '#person'}},
+        ],
+    }
+    import json
+    tag = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '</script>\n'
+    return html.replace('</head>', tag + '</head>', 1)
+
+def page_404():
+    home = open(f'{OUT}/index.html', encoding='utf-8').read()
+    logo = re.search(r'<a href="#top".*?</a>', home, re.S).group(0).replace('href="#top"', 'href="/"', 1)
+    umami = re.search(r'<script defer src="https://cloud.umami.is/script.js"[^>]*></script>', home).group(0)
+    btn = 'display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px'
+    def block(lang, eyebrow, h, p, cta, href):
+        return (f'<div lang="{lang}" style="display: flex; flex-direction: column; gap: 14px; align-items: flex-start">'
+                f'<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8E2F3C">{eyebrow}</p>'
+                f'<h{1 if lang == "en" else 2} style="margin: 0; font-family: \'Plus Jakarta Sans\', sans-serif; font-weight: 700; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -0.02em; color: #1B2A47">{h}</h{1 if lang == "en" else 2}>'
+                f'<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #444650">{p}</p>'
+                f'<a href="{href}" style="{btn}; margin-top: 6px; background: #1B2A47; color: #FFFFFF">{cta}</a></div>')
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found – A. Krisztina Juhász</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<style>body{{margin:0;background:#FFFFFF}}a{{color:#8E2F3C}}a:hover{{color:#6E2430}}</style>
+{umami}
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1B2A47; min-height: 100vh; display: flex; flex-direction: column">
+<header style="border-bottom: 1px solid #E7DFD7; background: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px 32px">{logo}</div>
+</header>
+<main style="flex: 1; background: #F5F0EB">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 32px; display: flex; flex-wrap: wrap; gap: 56px 96px">
+<div style="flex: 1 1 360px; min-width: 0">{block('en', 'Error 404', 'This page doesn’t exist.', 'The link may be broken, or the page may have moved. Everything else is one click away.', 'Go to the homepage', '/')}</div>
+<div style="flex: 1 1 360px; min-width: 0">{block('hu', '404-es hiba', 'Ez az oldal nem található.', 'Lehet, hogy hibás a link, vagy az oldal máshová került. Minden más egy kattintásnyira van.', 'Vissza a főoldalra', '/hu/')}</div>
+</div>
+</main>
+<footer style="background: #1B2A47">
+<div style="max-width: 1200px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #CFC8C2">
+<span>© 2026 A. Krisztina Juhász · Budapest, Hungary</span>
+<a href="/privacy.html" style="color: #CFC8C2">Privacy notice and legal notice</a>
+</div>
+</footer>
+</div>
+</body>
+</html>
+"""
+    open(f'{OUT}/404.html', 'w', encoding='utf-8').write(html)
+
 def main():
     for sub in ('assets/css', 'assets/fonts', 'assets/img', 'assets/img/badges'):
         os.makedirs(f'{OUT}/{sub}', exist_ok=True)
@@ -340,6 +408,11 @@ header.menu-open nav a[hreflang]::after{content:attr(title);color:#444650;font-w
         strip = lambda p: p[:-len('index.html')] if p.endswith('index.html') else p
         html = alternates(html, BASE + strip(en_out), BASE + strip(hu_out))
         open(f'{OUT}/{name}', 'w', encoding='utf-8').write(keep_compounds(html))
+    for name in ('index.html', 'hu/index.html'):
+        p = f'{OUT}/{name}'
+        src_html = open(p, encoding='utf-8').read()
+        open(p, 'w', encoding='utf-8').write(structured_data(src_html))
+    page_404()
     og_image()
     icons()
     print('built', sorted(os.listdir(OUT)))
