@@ -179,7 +179,7 @@ def page_html(src_name):
       var p = c.querySelector('.tm-text'), b = c.querySelector('[data-more]');
       if (!p || !b || c.classList.contains('open')) return;
       var fits = p.scrollHeight <= p.clientHeight + 1;
-      b.hidden = fits; c.classList.toggle('fits', fits);
+      b.style.visibility = fits ? 'hidden' : ''; c.classList.toggle('fits', fits);
     });
   }
   document.querySelectorAll('[data-more]').forEach(function (b) {
