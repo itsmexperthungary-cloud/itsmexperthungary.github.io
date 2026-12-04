@@ -178,7 +178,8 @@ def page_html(src_name):
     document.querySelectorAll('.tm-card').forEach(function (c) {
       var p = c.querySelector('.tm-text'), b = c.querySelector('[data-more]');
       if (!p || !b || c.classList.contains('open')) return;
-      b.hidden = p.scrollHeight <= p.clientHeight + 1;
+      var fits = p.scrollHeight <= p.clientHeight + 1;
+      b.hidden = fits; c.classList.toggle('fits', fits);
     });
   }
   document.querySelectorAll('[data-more]').forEach(function (b) {
